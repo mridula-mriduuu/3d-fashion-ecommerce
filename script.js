@@ -1,0 +1,15 @@
+const cart=[];const count=document.getElementById('cartCount'),drawerCount=document.getElementById('drawerCount'),cartDrawer=document.getElementById('cartDrawer'),overlay=document.getElementById('overlay'),toast=document.getElementById('toast');
+function money(n){return '৳'+n.toLocaleString('en-BD')}
+function updateCart(){count.textContent=cart.reduce((a,x)=>a+x.qty,0);drawerCount.textContent='('+count.textContent+')';document.getElementById('subtotal').textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));const box=document.getElementById('cartItems');if(!cart.length){box.innerHTML='<p class="empty-cart">Your bag is waiting for something lovely.</p>';return}box.innerHTML=cart.map((x,i)=>`<div class="cart-row"><div><b>${x.name}</b><small>${x.qty} × ${money(x.price)}</small></div><div><b>${money(x.price*x.qty)}</b><br><button onclick="removeItem(${i})">Remove</button></div></div>`).join('')}
+function removeItem(i){cart.splice(i,1);updateCart()}
+function showToast(){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)}
+document.querySelectorAll('.quick-add').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.name,price=Number(btn.dataset.price),found=cart.find(x=>x.name===name);found?found.qty++:cart.push({name,price,qty:1});updateCart();showToast()}));
+function openCart(){cartDrawer.classList.add('open');overlay.classList.add('show')}function closeCart(){cartDrawer.classList.remove('open');overlay.classList.remove('show')}
+document.getElementById('cartBtn').onclick=openCart;document.getElementById('closeCart').onclick=closeCart;overlay.onclick=closeCart;
+document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelector('.filter.active').classList.remove('active');btn.classList.add('active');document.querySelectorAll('.product-card').forEach(card=>card.style.display=btn.dataset.filter==='all'||card.dataset.category===btn.dataset.filter?'':'none')}));
+document.getElementById('menuBtn').onclick=()=>document.querySelector('nav').classList.toggle('open');
+document.getElementById('searchBtn').onclick=()=>{const q=prompt('What are you looking for?');if(q){const cards=[...document.querySelectorAll('.product-card')];cards.forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q.toLowerCase())?'':'none');document.querySelector('#shop').scrollIntoView()}};
+document.getElementById('newsletterForm').addEventListener('submit',e=>{e.preventDefault();alert('You are on the list! Welcome to the.webfolio ✳');e.target.reset()});
+document.getElementById('loadMore').onclick=()=>showToast();
+document.getElementById('checkoutBtn').onclick=()=>alert(cart.length?'Checkout demo: connect a payment gateway to accept real orders.':'Your bag is empty!');
+document.addEventListener('mousemove',e=>{if(window.innerWidth>900){const art=document.querySelector('.hero-art'),r=art.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/r.width,y=(e.clientY-r.top-r.height/2)/r.height;art.style.transform=`rotateY(${x*4}deg) rotateX(${-y*4}deg)`}});document.addEventListener('mouseleave',()=>document.querySelector('.hero-art').style.transform='');
